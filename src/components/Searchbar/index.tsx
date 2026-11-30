@@ -10,14 +10,20 @@ const Searchbar: React.FC = () => {
 
   async function getAccount(region: string, pseudo: string) {
     if (region !== "" && pseudo !== "") {
-      const response = await axios.get(
-        process.env.REACT_APP_API_URL +
-          "account/" +
-          pseudo +
-          "/region/" +
-          region
-      );
-      setPuuid(response.data[0].puuid);
+      try {
+        const response = await axios.get(
+          process.env.REACT_APP_API_URL +
+            "account/" +
+            encodeURIComponent(pseudo) +
+            "/region/" +
+            region
+        );
+        setPuuid(response.data[0]?.puuid ?? "");
+      } catch (error) {
+        // Unknown summoner or API unreachable: go back to the empty state.
+        console.error("Unable to load account", error);
+        setPuuid("");
+      }
     }
   }
 
@@ -32,7 +38,7 @@ const Searchbar: React.FC = () => {
 
   React.useEffect(() => {
     getAccount(region, pseudo);
-  }, [region, pseudo, puuid]);
+  }, [region, pseudo]);
   return (
     <div className="wrapper">
       <div className="SeachbarWrap">
@@ -47,8 +53,8 @@ const Searchbar: React.FC = () => {
               <option value="br1">BR</option>
               <option value="la1">LA1</option>
               <option value="la2">LA2</option>
-              <option value="oci">OCI</option>
-              <option value="tri">TRI</option>
+              <option value="oc1">OCE</option>
+              <option value="tr1">TR</option>
               <option value="ru">RU</option>
             </select>
             <input

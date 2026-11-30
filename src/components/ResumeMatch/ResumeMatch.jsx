@@ -3,19 +3,16 @@ import React from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 
+// Formats a duration in seconds as m:ss (e.g. 1530 -> "25:30").
+const formatDuration = (seconds) =>
+  Math.floor(seconds / 60) + ":" + String(Math.round(seconds % 60)).padStart(2, "0");
+
 const ResumeMatch = ({ puuid }) => {
   const [matchlist, setmatchlist] = React.useState();
   async function getAllmatchs(puuid) {
     try {
       const response = await axios.get(
-        process.env.REACT_APP_API_URL + "matchs/" + puuid,
-        {
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "*",
-            "Access-Control-Allow-Credentials": "true",
-          },
-        }
+        process.env.REACT_APP_API_URL + "matchs/" + puuid
       );
       setmatchlist(response.data);
     } catch (error) {
@@ -25,7 +22,7 @@ const ResumeMatch = ({ puuid }) => {
 
   React.useEffect(() => {
     getAllmatchs(puuid);
-  }, []);
+  }, [puuid]);
 
   if (matchlist) {
     var listing = matchlist.map((match) => {
@@ -52,7 +49,7 @@ const ResumeMatch = ({ puuid }) => {
             <div className="flex dark-container">
               {win}
               <div className="flex info">
-                <p>{(match.timePlayed / 60).toFixed(2).replace(".", ":")}</p>
+                <p>{formatDuration(match.timePlayed)}</p>
                 <p>
                   {match.kills}/{match.deaths}/{match.assists}
                 </p>

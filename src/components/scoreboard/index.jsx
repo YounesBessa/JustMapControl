@@ -24,7 +24,8 @@ const ScoreBoard = () => {
 
   React.useEffect(() => {
     getmatch(puuid);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [number, puuid]);
   if (match) {
     var listing = match.map((matchdetails) => {
       var blueTeam = matchdetails.matchJson.participants.map(

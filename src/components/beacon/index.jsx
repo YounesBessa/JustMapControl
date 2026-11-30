@@ -21,7 +21,7 @@ const Beacon = ({ x, y, team, hov }) => {
 
   //function if className beacon hover change event with same data-hov css
   function handleHover(e) {
-    const hov = e.target.getAttribute("data-hov");
+    const hov = e.currentTarget.getAttribute("data-hov");
     const events = document.querySelectorAll(".event");
     events.forEach((event) => {
       if (event.getAttribute("data-hov") === hov) {
@@ -31,7 +31,7 @@ const Beacon = ({ x, y, team, hov }) => {
   }
 
   function handleLeave(e) {
-    const hov = e.target.getAttribute("data-hov");
+    const hov = e.currentTarget.getAttribute("data-hov");
     const events = document.querySelectorAll(".event");
     events.forEach((event) => {
       if (event.getAttribute("data-hov") === hov) {

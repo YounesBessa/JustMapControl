@@ -1,46 +1,104 @@
-# Getting Started with Create React App
+# JustMapControl (JMC)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+JustMapControl is a **League of Legends match viewer**. You search for a summoner by region and name and get their recent games. Open a game to see:
 
-## Available Scripts
+- the full scoreboard,
+- the team objectives,
+- an interactive **map replay** of the kills, frame by frame.
 
-In the project directory, you can run:
+This repository is the **React front-end** of a **group school project** from autumn 2022. The UI is mostly in French.
 
-### `npm start`
+> The back-end API that queries the Riot Games API is **not part of this repository**. The app needs that API to show any data (see [Limitations](#limitations)).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Team
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- **[Younes Bessa](https://github.com/YounesBessa)** (repository owner)
+- **[m02xime](https://github.com/m02xime)**
+- **[ClemBlue](https://github.com/ClemBlue)**
 
-### `npm test`
+### My contributions (Younes Bessa)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+About 80 of the 131 commits are mine. From the git history:
 
-### `npm run build`
+- **Project setup:** Create React App + TypeScript, React Router, and the routing in `App.tsx` (`/` and `/match/:number/:puuid`).
+- **Pages:** `pages/Home.tsx` and `pages/Match.tsx`.
+- **Header and Footer** components (layout and styles).
+- **Search bar:** the first version of the component, the region selector (EUW, EUNE, NA, KR…) and its styling.
+- **Scoreboard and player rows:** most of the styling of `champscore` and `scoreboard` (team tables, blue/red team colours, responsive layout), and the layout of the player rows.
+- Styling work on the event list and the map, plus the merges of the feature branches.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**m02xime** wrote most of the data fetching: the account search, the match history (`ResumeMatch`), the dynamic scoreboard and the item/spell images. He also did the hover link between the map and the kill feed and the mobile CSS. **ClemBlue** built the map, the beacons, the timeline slider and the kill and objective events, and also worked on the scoreboard design.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Features
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- **Summoner search** by region (`euw1`, `eun1`, `na1`, `kr`, `jp1`, `br1`, `la1`, `la2`, `oc1`, `tr1`, `ru`) and summoner name.
+- **Match history:** win or loss, champion and level, game duration and K/D/A for each game. Click a game to open it.
+- **Match page** (`/match/:matchId/:puuid`):
+  - **Map replay:** a slider moves through the timeline frames (one per minute). Champion kills appear as blue or red dots on the Summoner's Rift map. The last position of the slider shows every kill of the game.
+  - **Kill feed** for the selected frame: champion kills, and elite monsters (dragons by type, Baron, Rift Herald). Hovering a kill highlights its dot on the map.
+  - **Scoreboard:** total kills and gold per team as proportional bars, plus baron, dragon and tower counts. Each player row shows the champion, level, summoner spells, K/D/A, damage, CS and items.
+- Champion, item and spell images come from Riot's Data Dragon CDN.
 
-### `npm run eject`
+## Tech stack
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- React 18 + TypeScript (some components in JSX), bootstrapped with Create React App 5 (`react-scripts` 5.0.1)
+- React Router 6
+- axios
+- Plain CSS per component
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```
+src/
+├── App.tsx                 routes
+├── pages/
+│   ├── Home.tsx            header + search bar + footer
+│   └── Match.tsx           map + scoreboard
+├── components/
+│   ├── Header/ Footer/
+│   ├── Searchbar/          region + summoner search, fetches the account
+│   ├── ResumeMatch/        match history list
+│   ├── map/                timeline slider, beacons and kill feed
+│   ├── beacon/             a kill dot on the map
+│   ├── event/              a kill-feed entry
+│   ├── scoreboard/         team stats and objectives
+│   └── champscore/         one player row
+└── images/                 header art, map, icons
+public/images/              dragon / baron / herald icons, search placeholder
+```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Environment variables
 
-## Learn More
+Copy `.env.example` to `.env`:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+| Variable | Description |
+| --- | --- |
+| `REACT_APP_API_URL` | Base URL of the JMC back-end, **with a trailing slash** (e.g. `http://localhost:5000/`) |
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The front-end expects these endpoints on that API:
+
+| Endpoint | Used by | Expected response |
+| --- | --- | --- |
+| `GET account/{summonerName}/region/{region}` | Searchbar | array whose first item has a `puuid` |
+| `GET matchs/{puuid}` | ResumeMatch | array of `{ idMatch, championName, champLevel, win, timePlayed, kills, deaths, assists }` |
+| `GET match/{matchId}/account/{puuid}` | Scoreboard, Map | array whose first item has `matchJson` (the Riot match-v5 `info` object: `participants`, `teams`) |
+| `GET match/timeline/{matchId}` | Map | object with `matchJson.frames` (the Riot match-v5 timeline `info.frames`) |
+
+## Install and run
+
+Requires Node.js (tested with Node 24 and npm 11).
+
+```bash
+npm ci
+cp .env.example .env    # point REACT_APP_API_URL at the back-end
+npm start               # http://localhost:3000
+npm run build           # production build in build/
+```
+
+## Limitations
+
+- **No back-end in this repo.** Without a running API matching the endpoints above, the home page renders but searches return nothing. Errors are logged to the console.
+- Data Dragon versions are hard-coded (`12.18.1` for champions and spells, `12.20.1` for items). Champions or items released after that version have no image.
+- There are no loading or "player not found" messages in the UI.
+- No tests (the default CRA test file was removed).
+- `src/fonts/Fortheenas_01 Bold.otf` is committed but not used.

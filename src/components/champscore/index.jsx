@@ -45,7 +45,7 @@ const Champscore = ({
     item1Src = EmptyItem;
   } else {
     item1Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item1 +
       ".png";
   }
@@ -53,7 +53,7 @@ const Champscore = ({
     item2Src = EmptyItem;
   } else {
     item2Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item2 +
       ".png";
   }
@@ -61,7 +61,7 @@ const Champscore = ({
     item3Src = EmptyItem;
   } else {
     item3Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item3 +
       ".png";
   }
@@ -69,7 +69,7 @@ const Champscore = ({
     item4Src = EmptyItem;
   } else {
     item4Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item4 +
       ".png";
   }
@@ -77,7 +77,7 @@ const Champscore = ({
     item5Src = EmptyItem;
   } else {
     item5Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item5 +
       ".png";
   }
@@ -85,7 +85,7 @@ const Champscore = ({
     item6Src = EmptyItem;
   } else {
     item6Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item6 +
       ".png";
   }
@@ -93,7 +93,7 @@ const Champscore = ({
     item7Src = EmptyItem;
   } else {
     item7Src =
-      "http://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
+      "https://ddragon.leagueoflegends.com/cdn/12.20.1/img/item/" +
       item7 +
       ".png";
   }
