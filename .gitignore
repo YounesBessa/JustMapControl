@@ -22,3 +22,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local env, dependencies and OS files
+Thumbs.db
+*.log
+.env.production
+.env.development
