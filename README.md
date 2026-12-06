@@ -1,6 +1,6 @@
 # JustMapControl (JMC)
 
-JustMapControl is a **League of Legends match viewer**. You search for a summoner by region and name and get their recent games. Open a game to see:
+JustMapControl is a **League of Legends match viewer**. You search for a player by region and **Riot ID** (`Name#TAG`) and get their recent games. Open a game to see:
 
 - the full scoreboard,
 - the team objectives,
@@ -31,7 +31,7 @@ About 80 of the 131 commits are mine. From the git history:
 
 ## Features
 
-- **Summoner search** by region (`euw1`, `eun1`, `na1`, `kr`, `jp1`, `br1`, `la1`, `la2`, `oc1`, `tr1`, `ru`) and summoner name.
+- **Player search** by region (`euw1`, `eun1`, `na1`, `kr`, `jp1`, `br1`, `la1`, `la2`, `oc1`, `tr1`, `ru`) and Riot ID (`Name#TAG`; without a tag, the region's default tag such as `#EUW` is tried).
 - **Match history:** win or loss, champion and level, game duration and K/D/A for each game. Click a game to open it.
 - **Match page** (`/match/:matchId/:puuid`):
   - **Map replay:** a slider moves through the timeline frames (one per minute). Champion kills appear as blue or red dots on the Summoner's Rift map. The last position of the slider shows every kill of the game.
@@ -56,7 +56,7 @@ src/
 │   └── Match.tsx           map + scoreboard
 ├── components/
 │   ├── Header/ Footer/
-│   ├── Searchbar/          region + summoner search, fetches the account
+│   ├── Searchbar/          region + Riot ID search, fetches the account
 │   ├── ResumeMatch/        match history list
 │   ├── map/                timeline slider, beacons and kill feed
 │   ├── beacon/             a kill dot on the map
@@ -79,7 +79,7 @@ The front-end uses these endpoints of [api_lol](https://github.com/YounesBessa/a
 
 | Endpoint | Used by | Expected response |
 | --- | --- | --- |
-| `GET account/{summonerName}/region/{region}` | Searchbar | array whose first item has a `puuid` |
+| `GET account/{riotId}/region/{region}` | Searchbar | array whose first item has a `puuid` (`riotId` is `Name#TAG`, URL-encoded) |
 | `GET matchs/{puuid}` | ResumeMatch | array of `{ idMatch, championName, champLevel, win, timePlayed, kills, deaths, assists }` |
 | `GET match/{matchId}/account/{puuid}` | Scoreboard, Map | array whose first item has `matchJson` (the Riot match-v5 `info` object: `participants`, `teams`) |
 | `GET match/timeline/{matchId}` | Map | object with `matchJson.frames` (the Riot match-v5 timeline `info.frames`) |
@@ -98,8 +98,7 @@ npm run build           # production build in build/
 ## Limitations
 
 - Without a running [api_lol](https://github.com/YounesBessa/api_lol), the home page renders but searches return nothing. Errors are logged to the console.
-- The player search relies on Riot's summoner-name lookup, which Riot has since removed in favour of Riot IDs (see the [api_lol limitations](https://github.com/YounesBessa/api_lol#limitations)).
 - Data Dragon versions are hard-coded (`12.18.1` for champions and spells, `12.20.1` for items). Champions or items released after that version have no image.
-- There are no loading or "player not found" messages in the UI.
+- A "player not found" message is shown for unknown Riot IDs, but there is no loading indicator.
 - No tests (the default CRA test file was removed).
 - `src/fonts/Fortheenas_01 Bold.otf` is committed but not used.

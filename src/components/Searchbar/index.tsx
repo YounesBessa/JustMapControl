@@ -7,9 +7,11 @@ const Searchbar: React.FC = () => {
   const [puuid, setPuuid] = useState("");
   const [region, setRegion] = useState("");
   const [pseudo, setPseudo] = useState("");
+  const [notFound, setNotFound] = useState(false);
 
   async function getAccount(region: string, pseudo: string) {
     if (region !== "" && pseudo !== "") {
+      setNotFound(false);
       try {
         const response = await axios.get(
           process.env.REACT_APP_API_URL +
@@ -20,9 +22,10 @@ const Searchbar: React.FC = () => {
         );
         setPuuid(response.data[0]?.puuid ?? "");
       } catch (error) {
-        // Unknown summoner or API unreachable: go back to the empty state.
+        // Unknown Riot ID or API unreachable: go back to the empty state.
         console.error("Unable to load account", error);
         setPuuid("");
+        setNotFound(true);
       }
     }
   }
@@ -61,7 +64,7 @@ const Searchbar: React.FC = () => {
               id="pseudo"
               type="text"
               className="SearchTerm"
-              placeholder="Nom d'invocateur"
+              placeholder="Riot ID (Nom#TAG)"
             />
             <button type="submit" className="SearchButton">
               <span className="ButtonText">Go</span>
@@ -69,6 +72,7 @@ const Searchbar: React.FC = () => {
           </div>
         </form>
       </div>
+      {notFound && <p className="NotFound">Joueur introuvable : vérifie le Riot ID (Nom#TAG) et la région.</p>}
       {puuid !== "" && <ResumeMatch puuid={puuid} key={puuid}/>}
       {puuid === "" && <img className="apercu" src="/images/search.png" alt="resultat de recherche"/>}
     </div>

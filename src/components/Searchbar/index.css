@@ -66,3 +66,9 @@ img.apercu {
 /* DESKTOP */
 @media only screen and (min-width: 600px) {
 }
+
+.NotFound {
+  text-align: center;
+  color: #e57373;
+  margin-top: 1rem;
+}
