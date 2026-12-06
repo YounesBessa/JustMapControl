@@ -20,7 +20,7 @@ class ChampionController extends AbstractController
     {
         $this->champions = $champions;
     }
-    #[Route('/BDDchampions', name: 'app_champion')]
+    #[Route('/BDDchampions', name: 'app_BDDchampions')]
     public function index(ManagerRegistry $doctrine): JsonResponse
     {
 
