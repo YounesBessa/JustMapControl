@@ -1,10 +1,38 @@
 .Beacon {
-  height: 10px;
-  width: 10px;
-  border-radius: 15px;
   position: absolute;
-  opacity: 0.5;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin: 0 0 -8px -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  opacity: 0.9;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s, opacity 0.12s;
 }
-.Beacon:hover {
+
+.Beacon.objective {
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+
+.Beacon.team-blue {
+  background: var(--blue);
+}
+
+.Beacon.team-red {
+  background: var(--red);
+}
+
+.Beacon:hover,
+.Beacon.active {
+  z-index: 4;
   opacity: 1;
+  transform: scale(1.7);
+  box-shadow: 0 0 10px #fff;
+}
+
+.Beacon.objective:hover,
+.Beacon.objective.active {
+  transform: rotate(45deg) scale(1.7);
 }

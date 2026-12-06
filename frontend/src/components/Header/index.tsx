@@ -4,17 +4,15 @@ import "./index.css";
 
 const Header: React.FC = () => {
   return (
-    <Link to="/">
-      <div className="HeaderContainer">
-        <div className="ScuttlerContainer">
-          <div className="Scuttler" />
-          <div className="ScuttlerText">
-            <h1 className="Title">JMC</h1>
-          </div>
-        </div>
-        <h1 className="TitleText">JustMapControl</h1>
-      </div>
-    </Link>
+    <header className="HeaderContainer">
+      <Link to="/" className="HeaderBrand" aria-label="JustMapControl, accueil">
+        <span className="Scuttler" aria-hidden="true" />
+        <span>
+          <span className="Title">JustMapControl</span>
+          <span className="Subtitle">Rejoue tes parties de League of Legends sur la carte</span>
+        </span>
+      </Link>
+    </header>
   );
 };
 

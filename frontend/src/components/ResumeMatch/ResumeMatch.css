@@ -1,95 +1,94 @@
-/* MOBILE */
-
 .lastGame {
-  width: 100%;
-}
-
-.container-vic {
-  width: 80%;
-  background-color: #5383e8;
-  border-radius: 10px;
-  margin: 10px auto;
-  flex-direction: row;
-  color: #fff;
-}
-.result-vic {
-  color: #5383e8;
-}
-.flex {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.container {
-  width: 80%;
-  background-color: #f12b15;
-  border-radius: 10px;
-  margin: 10px auto;
-  flex-direction: row;
-  color: #fff;
-}
-
-.container-champ {
-  width: 100%;
-  height: 100%;
-  justify-content: space-between;
+.MatchCard {
+  display: grid;
+  grid-template-columns: 110px 56px 1fr auto;
   align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-left: 5px solid;
+  transition: transform 0.12s, border-color 0.12s;
 }
 
-.result {
-  color: #f12b15;
+.MatchCard.win {
+  background: linear-gradient(90deg, var(--blue-soft), var(--surface) 60%);
+  border-left-color: var(--blue);
 }
 
-.dark-container {
-  background: rgba(0, 0, 0, 0.5);
-  width: 100%;
-  margin: 0 2%;
+.MatchCard.loss {
+  background: linear-gradient(90deg, var(--red-soft), var(--surface) 60%);
+  border-left-color: var(--red);
+}
+
+.MatchCard:hover {
+  transform: translateX(3px);
+  border-color: var(--gold);
+}
+
+.MatchResult,
+.MatchKda {
+  display: flex;
   flex-direction: column;
 }
-.dark-container p {
-  margin: 0 auto;
-  padding-top: 5%;
-}
-.dark-container .info {
-  justify-content: start-left;
+
+.MatchCard.win .MatchResult strong {
+  color: var(--blue);
 }
 
-.image {
-  flex-direction: column;
+.MatchCard.loss .MatchResult strong {
+  color: var(--red);
+}
+
+.MatchChampion {
   position: relative;
 }
 
-.image img {
-  margin-right: 20px;
-  width: 100%;
-  height: 100%;
+.MatchChampion img {
+  border-radius: 8px;
 }
 
-.fly {
+.ChampLevel {
   position: absolute;
-  top: 35%;
-  right: 70%;
-  text-shadow: 0 0 5px #000;
+  right: -6px;
+  bottom: -6px;
+  min-width: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  text-align: center;
 }
 
-/* DESKTOP */
-@media only screen and (min-width: 600px) {
-  .container {
-    width: 50%;
-    font-size: 25px;
-  }
-  .container-vic {
-    width: 50%;
-    font-size: 25px;
-  }
-  .fly {
-    top: 45%;
-    right: 75%;
-  }
+.MatchKda > span:first-child {
+  font-size: 17px;
+  font-weight: 700;
 }
-@media only screen and (max-width: 600px) {
-  .dark-container {
-    padding: 3px;
-    border-bottom-left-radius: 10px;
-    border-top-left-radius: 10px;
+
+.MatchOpen {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.MatchCard:hover .MatchOpen {
+  color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .MatchCard {
+    grid-template-columns: 80px 52px 1fr;
+    gap: 12px;
+  }
+  .MatchOpen {
+    display: none;
   }
 }

@@ -1,0 +1,30 @@
+.MatchHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+}
+
+.BackLink {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.BackLink:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.MatchMeta {
+  margin: 0;
+  font-size: 17px;
+}
+
+.message a {
+  color: var(--gold);
+  text-decoration: underline;
+}

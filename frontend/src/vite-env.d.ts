@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base URL of the api_lol back end, with a trailing slash. */
+  /** Base URL of the API (api/ folder), with a trailing slash, e.g. "/api/". */
   readonly VITE_API_URL: string;
 }
 

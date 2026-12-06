@@ -1,167 +1,130 @@
-.teamscontainer{
-    flex-direction: column;
+.ScoreBoard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
 }
 
-.flex-column{
-    display: flex;
-    flex-direction: column;
-}
-.flex{
-    display: flex;
-}
-.middleInfo{
-    color: #FFF;
-}
-.teamsObj{
-    margin-top: 4%;
-    margin-bottom: 4%;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-around;
-}
-.blueObj{
-    justify-content: space-evenly;
-    margin-bottom: 3%;
-    width:fit-content;
-    margin: 0 auto;
-    flex:1.3;
-}
-.redObj{
-    justify-content: space-evenly;
-    margin-top: 3%;
-    width:fit-content;
-    flex:1;
-}
-.obj{
-    align-items: center;
-    gap: 2px;
-    color: #FFF;
-}
-.statGolds{
-    justify-content: space-around;
-}
-.goldBar{
-    display: flex;
-    margin: 0 auto;
-    width: 80%;
-}
-.rGold{
-    top: -22px;
-    right: 10px;
-}
-.totGold{
-    top: -22px;
-    right: auto;
-    left: auto;
-}
-.bGold{
-    top: -22px;
-    left: 10px;
-}
-.blueGolds{
-    background-color: rgb(83, 131, 232, 0.5);
-    height: 30px;
-}
-.redGolds{
-    background-color: rgb(241, 43, 21, 0.5);
-    height: 30px;
+.middleInfo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 18px;
 }
 
-.statKills{
-    justify-content: space-around;
-}
-.killBar{
-    display: flex;
-    margin: 0 auto;
-    width: 80%;
-}
-.totKills{
-    margin-bottom: 3%;
-}
-.rKill{
-    top: -22px;
-    right: 10px;
-}
-.totKill{
-    top: -22px;
-    right: auto;
-    left: auto;
-}
-.bKill{
-    top: -22px;
-    left: 10px;
-}
-.blueKills{
-    background-color: rgb(83, 131, 232, 0.5);
-    height: 30px;
-}
-.redKills{
-    background-color: rgb(241, 43, 21, 0.5);
-    height: 30px;
+.teamObjectives {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
 }
 
-.bKill, .rKill, .bGold, .rGold{
-    list-style-type:none;
-    text-align: center;
+.teamObjectives li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.bNashImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-baron.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
-}
-.bDragImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-dragon.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
-}
-.bTowerImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-tower.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
-}
-.rNashImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-baron-r.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
-}
-.rDragImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-dragon-r.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
-}
-.rTowerImg{
-    background-image: url(https://s-lol-web.op.gg/images/icon/icon-tower-r.svg?v=1664158120569);
-    background-repeat: no-repeat;
-    background-size: contain;
-    width: 20px;
-    height: 20px;
+.teamObjectives img,
+.teamObjectives svg {
+  width: 22px;
+  height: 22px;
 }
 
-@media only screen and (min-width: 600px) {
-    .teams{
-        display:flex;
-        flex-direction: row;
-        justify-content: space-evenly;
-        margin-top: 4%;
-    }
-    .blueTeam{
-        border-right: 3px solid black;
-    }
-    }
-    
-    @media only screen and (max-width: 600px) {
-    .redTeam{
-        margin-top: 10px;
-    }
-    }
+.teamObjectives.blue svg {
+  color: var(--blue);
+}
+
+.teamObjectives.red svg {
+  color: var(--red);
+}
+
+.totBars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.VersusBar {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.VersusLabel {
+  color: var(--muted);
+  text-align: right;
+}
+
+.VersusTrack {
+  display: flex;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.blueBar,
+.redBar {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.blueBar {
+  background: var(--blue);
+}
+
+.redBar {
+  justify-content: flex-end;
+  background: var(--red);
+}
+
+.TeamTable {
+  overflow: hidden;
+}
+
+.TeamTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.blueTeam {
+  border-top: 3px solid var(--blue);
+}
+
+.redTeam {
+  border-top: 3px solid var(--red);
+}
+
+.TeamTitle .Win,
+.TeamTitle .Loss {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+}
+
+@media (max-width: 860px) {
+  .middleInfo {
+    grid-template-columns: 1fr 1fr;
+  }
+  .totBars {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .teamObjectives.red {
+    justify-content: flex-end;
+  }
+}

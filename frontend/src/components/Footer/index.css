@@ -1,22 +1,11 @@
-div.FooterContainer{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 0;
-  background-color: #2D2D2D;
-  margin-top: auto;
-}
-div.FooterContent{
-  display: flex;
-  align-items: center;
-}
-p.FooterText{
-  font-size: 14px;
-  color: white;
+.FooterContainer {
+  padding: 18px 16px;
   text-align: center;
+  font-size: 13px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
-/* DESKTOP */
-@media only screen and (min-width: 600px) {
-
+.FooterContainer p {
+  margin: 2px 0;
 }

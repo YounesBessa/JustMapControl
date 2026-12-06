@@ -1,64 +1,57 @@
-div.HeaderContainer {
-  position: relative;
+.HeaderContainer {
   display: flex;
-  background-image: url("../../images/header.png");
-  background-size: cover;
-  background-position: top;
-  background-repeat: no-repeat;
-  height: 200px;
-}
-div.HeaderImage {
-  width: 70%;
-  height: 70%;
-  border-radius: 100%;
-}
-div.ScuttlerContainer {
-  display: flex;
-  justify-content: space-between;
-  padding: 30px 0;
-  margin-left: 15px;
-}
-div.Scuttler {
-  width: 70px;
-  height: 70px;
-  background-image: url("../../images/scuttle.png");
-  background-size: cover;
-  border-radius: 100%;
-}
-div.ScuttlerText {
-  text-align: center;
-  margin-top: 15px;
-  margin-left: 10px;
-}
-h1.Title {
-  color: white;
-  font-size: 20px;
-  font-weight: bold;
-}
-h1.TitleText {
-  position: absolute;
-  top: 2%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 30px;
-  font-weight: bold;
-  color: white;
-}
-h2.Subtitle {
-  color: white;
-  font-size: 20px;
-  font-weight: bold;
+  align-items: center;
+  height: 150px;
+  padding: 0 max(16px, calc((100% - 1180px) / 2 + 16px));
+  background:
+    linear-gradient(90deg, rgba(11, 15, 23, 0.92) 0%, rgba(11, 15, 23, 0.55) 55%, rgba(11, 15, 23, 0.25) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 45%),
+    url("../../images/header.webp") center 30% / cover no-repeat;
+  border-bottom: 1px solid var(--border);
 }
 
-/* DESKTOP */
-@media only screen and (max-width: 1024px) {
- div.ScuttlerContainer{
-  flex-direction: column;
- }
-  h1.TitleText {
-    display: none;
+.HeaderBrand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.Scuttler {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  background: url("../../images/scuttle.webp") center / cover;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 18px rgba(200, 170, 110, 0.35);
+}
+
+.Title {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.Subtitle {
+  display: block;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+@media (max-width: 600px) {
+  .HeaderContainer {
+    height: 110px;
   }
-  div.HeaderContainer {
-    justify-content: center;
+  .Scuttler {
+    width: 48px;
+    height: 48px;
+  }
+  .Title {
+    font-size: 22px;
+  }
+  .Subtitle {
+    font-size: 13px;
   }
 }
