@@ -1,6 +1,6 @@
 # api_lol – JustMapControl back end
 
-Symfony 8.2 REST API behind [**JustMapControl**](https://github.com/YounesBessa/JustMapControl), a school project (2022) that replays a League of Legends match on the map: kills, objectives and the scoreboard over time.
+Symfony 7.4 (LTS) REST API behind [**JustMapControl**](https://github.com/YounesBessa/JustMapControl), a school project (2022) that replays a League of Legends match on the map: kills, objectives and the scoreboard over time.
 
 The API sits between the React front end and the [Riot Games API](https://developer.riotgames.com/). It looks up a player, fetches their recent matches and the match timelines, and caches everything in a MySQL/MariaDB database so the same data isn't requested from Riot twice. The Riot API key stays on the server.
 
@@ -28,7 +28,9 @@ All routes are prefixed with `/api` and return JSON.
 
 ## Tech stack
 
-PHP 8.4+, Symfony 8.2, Doctrine ORM 3 / DBAL 4 with DoctrineMigrationsBundle 4, Symfony HttpClient and Serializer, NelmioCorsBundle, PHPUnit 13.
+PHP 8.4+, Symfony 7.4 LTS, Doctrine ORM 3 / DBAL 4 with DoctrineMigrationsBundle 4, Symfony HttpClient and Serializer, NelmioCorsBundle, PHPUnit 13.
+
+Symfony 7.4 is a long-term support release (bug fixes until November 2028, security fixes until November 2029). Symfony 7.4 itself runs on PHP 8.2, but DoctrineBundle 3, DoctrineMigrationsBundle 4 and PHPUnit 13 require PHP 8.4.
 
 ## Getting started
 
