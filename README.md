@@ -8,7 +8,7 @@ JustMapControl is a **League of Legends match viewer**. You search for a summone
 
 This repository is the **React front-end** of a **group school project** from autumn 2022. The UI is mostly in French.
 
-> The back-end API that queries the Riot Games API is **not part of this repository**. The app needs that API to show any data (see [Limitations](#limitations)).
+> The back end that queries the Riot Games API is in its own repository: **[api_lol](https://github.com/YounesBessa/api_lol)** (Symfony). The app needs it running to show any data.
 
 ## Team
 
@@ -73,9 +73,9 @@ Copy `.env.example` to `.env`:
 
 | Variable | Description |
 | --- | --- |
-| `REACT_APP_API_URL` | Base URL of the JMC back-end, **with a trailing slash** (e.g. `http://localhost:5000/`) |
+| `REACT_APP_API_URL` | Base URL of the [api_lol](https://github.com/YounesBessa/api_lol) back end, **with a trailing slash** (e.g. `http://127.0.0.1:8000/api/`) |
 
-The front-end expects these endpoints on that API:
+The front-end uses these endpoints of [api_lol](https://github.com/YounesBessa/api_lol):
 
 | Endpoint | Used by | Expected response |
 | --- | --- | --- |
@@ -97,7 +97,8 @@ npm run build           # production build in build/
 
 ## Limitations
 
-- **No back-end in this repo.** Without a running API matching the endpoints above, the home page renders but searches return nothing. Errors are logged to the console.
+- Without a running [api_lol](https://github.com/YounesBessa/api_lol), the home page renders but searches return nothing. Errors are logged to the console.
+- The player search relies on Riot's summoner-name lookup, which Riot has since removed in favour of Riot IDs (see the [api_lol limitations](https://github.com/YounesBessa/api_lol#limitations)).
 - Data Dragon versions are hard-coded (`12.18.1` for champions and spells, `12.20.1` for items). Champions or items released after that version have no image.
 - There are no loading or "player not found" messages in the UI.
 - No tests (the default CRA test file was removed).
