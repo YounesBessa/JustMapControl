@@ -1,6 +1,6 @@
 # api_lol – JustMapControl back end
 
-Symfony 5.4 REST API behind [**JustMapControl**](https://github.com/YounesBessa/JustMapControl), a school project (2022) that replays a League of Legends match on the map: kills, objectives and the scoreboard over time.
+Symfony 8.2 REST API behind [**JustMapControl**](https://github.com/YounesBessa/JustMapControl), a school project (2022) that replays a League of Legends match on the map: kills, objectives and the scoreboard over time.
 
 The API sits between the React front end and the [Riot Games API](https://developer.riotgames.com/). It looks up a player, fetches their recent matches and the match timelines, and caches everything in a MySQL/MariaDB database so the same data isn't requested from Riot twice. The Riot API key stays on the server.
 
@@ -28,11 +28,11 @@ All routes are prefixed with `/api` and return JSON.
 
 ## Tech stack
 
-PHP 8.1, Symfony 5.4, Doctrine ORM + migrations, Symfony HttpClient, FOSRestBundle, JMS Serializer, NelmioCorsBundle.
+PHP 8.4+, Symfony 8.2, Doctrine ORM 3 / DBAL 4 with DoctrineMigrationsBundle 4, Symfony HttpClient and Serializer, NelmioCorsBundle, PHPUnit 13.
 
 ## Getting started
 
-Requirements: PHP 8.1, Composer, MySQL or MariaDB (or the Postgres service in `docker-compose.yml`), and a Riot API key from the [Riot developer portal](https://developer.riotgames.com/).
+Requirements: PHP 8.4 or later (with the `ctype`, `iconv`, `pdo_mysql` and, for the tests, `pdo_sqlite` extensions), Composer 2, MySQL 8 or MariaDB 10.4+ (or the MariaDB service in `compose.yaml`), and a Riot API key from the [Riot developer portal](https://developer.riotgames.com/).
 
 ```bash
 git clone https://github.com/YounesBessa/api_lol.git
@@ -45,8 +45,12 @@ Put your secrets in `.env.local` (ignored by git), never in `.env`:
 ```dotenv
 APP_SECRET=<a random string>
 API_KEY="RGAPI-..."
-DATABASE_URL="mysql://user:password@127.0.0.1:3306/api_lol?serverVersion=mariadb-10.4.11"
+DATABASE_URL="mysql://user:password@127.0.0.1:3306/api_lol?serverVersion=11.8.5-MariaDB&charset=utf8mb4"
 ```
+
+Set `serverVersion` to the version of your server (for example `8.0.32` for MySQL, `10.4.11-MariaDB` for MariaDB 10.4).
+
+To run MariaDB with Docker instead, `docker compose up -d database` starts MariaDB 11.8 (user `app`, password `!ChangeMe!`, database `api_lol`), and `docker compose port database 3306` gives the host port to put in `DATABASE_URL`.
 
 Then create the database and start the server:
 
@@ -70,6 +74,14 @@ REACT_APP_API_URL=http://127.0.0.1:8000/api/
 | `DATABASE_URL` | Doctrine connection string |
 | `CORS_ALLOW_ORIGIN` | Regex of origins allowed by CORS (`(.*)` by default) |
 | `RIOT_API_BASE_URL` | Riot API base URL, `{host}` being replaced by the routing value (`euw1`, `europe`…). Defaults to `https://{host}.api.riotgames.com`; change it only to point at a mock server in tests. |
+
+## Tests
+
+```bash
+php bin/phpunit
+```
+
+The tests use SQLite (see `.env.test`) and never call Riot: in the test environment, HttpClient answers with `tests/RiotApiMock.php`.
 
 ## Limitations
 
