@@ -1,6 +1,6 @@
 import "./ResumeMatch.css";
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import axios from "axios";
 
 // Formats a duration in seconds as m:ss (e.g. 1530 -> "25:30").
@@ -12,7 +12,7 @@ const ResumeMatch = ({ puuid }) => {
   async function getAllmatchs(puuid) {
     try {
       const response = await axios.get(
-        process.env.REACT_APP_API_URL + "matchs/" + puuid
+        import.meta.env.VITE_API_URL + "matchs/" + puuid
       );
       setmatchlist(response.data);
     } catch (error) {

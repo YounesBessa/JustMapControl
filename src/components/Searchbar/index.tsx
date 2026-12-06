@@ -14,7 +14,7 @@ const Searchbar: React.FC = () => {
       setNotFound(false);
       try {
         const response = await axios.get(
-          process.env.REACT_APP_API_URL +
+          import.meta.env.VITE_API_URL +
             "account/" +
             encodeURIComponent(pseudo) +
             "/region/" +

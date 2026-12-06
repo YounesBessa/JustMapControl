@@ -41,15 +41,17 @@ About 80 of the 131 commits are mine. From the git history:
 
 ## Tech stack
 
-- React 18 + TypeScript (some components in JSX), bootstrapped with Create React App 5 (`react-scripts` 5.0.1)
-- React Router 6
-- axios
+- React 19 + TypeScript 5.9 (some components in JSX)
+- Vite 8 (dev server and build, `@vitejs/plugin-react`); originally bootstrapped with Create React App 5, migrated to Vite in 2026
+- React Router 8 (`react-router`)
+- axios 1
 - Plain CSS per component
 
 ## Project structure
 
 ```
 src/
+├── index.tsx               entry point (loaded by index.html)
 ├── App.tsx                 routes
 ├── pages/
 │   ├── Home.tsx            header + search bar + footer
@@ -65,15 +67,17 @@ src/
 │   └── champscore/         one player row
 └── images/                 header art, map, icons
 public/images/              dragon / baron / herald icons, search placeholder
+index.html                  HTML entry (Vite)
+vite.config.ts              Vite config (dev port 3000, output in build/)
 ```
 
 ## Environment variables
 
-Copy `.env.example` to `.env`:
+Copy `.env.example` to `.env`. Vite only exposes variables prefixed with `VITE_` to the browser, and reads them at dev-server start and build time (restart `npm run dev` or rebuild after a change):
 
 | Variable | Description |
 | --- | --- |
-| `REACT_APP_API_URL` | Base URL of the [api_lol](https://github.com/YounesBessa/api_lol) back end, **with a trailing slash** (e.g. `http://127.0.0.1:8000/api/`) |
+| `VITE_API_URL` | Base URL of the [api_lol](https://github.com/YounesBessa/api_lol) back end, **with a trailing slash** (e.g. `http://127.0.0.1:8000/api/`) |
 
 The front-end uses these endpoints of [api_lol](https://github.com/YounesBessa/api_lol):
 
@@ -86,19 +90,23 @@ The front-end uses these endpoints of [api_lol](https://github.com/YounesBessa/a
 
 ## Install and run
 
-Requires Node.js (tested with Node 24 and npm 11).
+Requires **Node.js 22.22+** (needed by React Router 8; Vite 8 needs 20.19+ or 22.12+). Tested with Node 24 and npm 11.
 
 ```bash
 npm ci
-cp .env.example .env    # point REACT_APP_API_URL at the back-end
-npm start               # http://localhost:3000
-npm run build           # production build in build/
+cp .env.example .env    # point VITE_API_URL at the back-end
+npm run dev             # http://localhost:3000 (npm start is an alias)
+npm run build           # type-check (tsc -b) + production build in build/
+npm run preview         # serve the production build locally
+npm run typecheck       # type-check only
 ```
+
+The production build is a static single-page app: the host must serve `index.html` for unknown paths (e.g. `/match/...`).
 
 ## Limitations
 
 - Without a running [api_lol](https://github.com/YounesBessa/api_lol), the home page renders but searches return nothing. Errors are logged to the console.
 - Data Dragon versions are hard-coded (`12.18.1` for champions and spells, `12.20.1` for items). Champions or items released after that version have no image.
 - A "player not found" message is shown for unknown Riot IDs, but there is no loading indicator.
-- No tests (the default CRA test file was removed).
+- No tests.
 - `src/fonts/Fortheenas_01 Bold.otf` is committed but not used.

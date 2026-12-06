@@ -1,6 +1,6 @@
 import "./index.css";
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import Champscore from "../champscore";
 import axios from "axios";
 
@@ -14,7 +14,7 @@ const ScoreBoard = () => {
   async function getmatch(puuid) {
     try {
       const response = await axios.get(
-        process.env.REACT_APP_API_URL + "match/" + number + "/account/" + puuid
+        import.meta.env.VITE_API_URL + "match/" + number + "/account/" + puuid
       );
       setmatch(response.data);
     } catch (error) {

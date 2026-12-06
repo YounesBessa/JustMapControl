@@ -1,6 +1,6 @@
 import './index.css';
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import Beacon from '../beacon';
 import Event from '../event';
 import axios from 'axios';
@@ -66,7 +66,7 @@ const Map = () => {
 
     React.useEffect(() => {
         axios
-            .get(process.env.REACT_APP_API_URL + "match/timeline/" + number)
+            .get(import.meta.env.VITE_API_URL + "match/timeline/" + number)
             .then((res) => setmatch(res.data))
             .catch((error) => console.error("Unable to load match timeline", error));
     }, [number]);
@@ -74,7 +74,7 @@ const Map = () => {
     // Fetch the match details once here instead of once per kill-feed entry.
     React.useEffect(() => {
         axios
-            .get(process.env.REACT_APP_API_URL + "match/" + number + "/account/" + puuid)
+            .get(import.meta.env.VITE_API_URL + "match/" + number + "/account/" + puuid)
             .then((res) => setParticipants(res.data[0]?.matchJson?.participants ?? []))
             .catch((error) => console.error("Unable to load match details", error));
     }, [number, puuid]);
