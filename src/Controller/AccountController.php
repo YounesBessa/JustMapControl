@@ -3,56 +3,66 @@
 namespace App\Controller;
 
 use App\Entity\Account;
+use App\Service\RiotApi;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Serializer\Serializer;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer;
-
-
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 
 #[Route('/api', name: 'api')]
 class AccountController extends AbstractController
 {
-    private $accounts;
-    public function __construct(HttpClientInterface $accounts)
-    {
-        $this->accounts = $accounts;
-    }
-
+    /**
+     * Looks up a player by Riot ID ("Name#TAG", URL-encoded as Name%23TAG) on a platform
+     * such as euw1. Without a tag, the platform's default tag is tried (Name#EUW on euw1).
+     * Riot replaced summoner names with Riot IDs, so the lookup goes through account-v1
+     * (Riot ID => puuid) and then summoner-v4 by puuid.
+     */
     #[Route('/account/{username}/region/{region}', name: 'app_account')]
-    public function index(ManagerRegistry $doctrine, string $username, string $region): JsonResponse
+    public function index(ManagerRegistry $doctrine, RiotApi $riot, string $username, string $region): JsonResponse
     {
-        $encoders = array(new JsonEncoder());
-        $normalizers = array(new GetSetMethodNormalizer());
-        $serializer = new Serializer($normalizers, $encoders);
-        $entityManager = $doctrine->getManager();
-        $Accounts = $entityManager->getRepository(Account::class)->findBy(array('name' => $username,'region'=>$region));
-        if (!$Accounts) {
-            $response = $this->accounts->request(
-                'GET',
-                'https://'.$region.'.api.riotgames.com/lol/summoner/v4/summoners/by-name/' . $username,
-                [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'X-Riot-Token' => $this->getParameter('api.key')
-                    ]
-                ]
-            );
-            $content = $response->getContent();
-            $Accounts = new Account();
-            $Accounts = $serializer->deserialize($content, 'App\Entity\Account', 'json');
-            $Accounts->setRegion($region);
-            $entityManager->persist($Accounts);
-            $entityManager->flush();
-            $Accounts = [$Accounts];
+        $region = strtolower($region);
+        if (!$riot->isPlatform($region)) {
+            return $this->json(['error' => 'Unknown region ' . $region], 400);
+        }
+        [$gameName, $tagLine] = $riot->parseRiotId($username, $region);
+        if ($gameName === '' || $tagLine === '') {
+            return $this->json(['error' => 'Use a Riot ID such as Name#TAG'], 400);
         }
 
-        $Accounts = $serializer->serialize($Accounts, 'json');
-        $Accounts = json_decode($Accounts, true);
-        return $this->json($Accounts);
+        $entityManager = $doctrine->getManager();
+        $repository = $entityManager->getRepository(Account::class);
+        $account = $repository->findOneBy(['name' => $gameName . '#' . $tagLine, 'region' => $region]);
+
+        if (!$account) {
+            try {
+                $riotAccount = $riot->getAccountByRiotId($gameName, $tagLine, $region);
+                $summoner = $riotAccount ? $riot->getSummonerByPuuid($riotAccount['puuid'], $region) : null;
+            } catch (HttpException $e) {
+                return $this->json(['error' => 'Riot API error: ' . $e->getMessage()], 502);
+            }
+            if (!$riotAccount || !$summoner) {
+                return $this->json(['error' => 'Player not found on ' . $region], 404);
+            }
+
+            // The same player may already be cached under an older spelling of the Riot ID.
+            $account = $repository->findOneBy(['puuid' => $riotAccount['puuid'], 'region' => $region]) ?? new Account();
+            $account->setPuuid($riotAccount['puuid']);
+            $account->setName($riotAccount['gameName'] . '#' . $riotAccount['tagLine']);
+            $account->setAccountId($summoner['accountId'] ?? null);
+            $account->setProfileIconId($summoner['profileIconId']);
+            $account->setRevisionDate($summoner['revisionDate']);
+            $account->setSummonerLevel($summoner['summonerLevel']);
+            $account->setRegion($region);
+            $entityManager->persist($account);
+            $entityManager->flush();
+        }
+
+        $serializer = new Serializer([new GetSetMethodNormalizer()], [new JsonEncoder()]);
+        return $this->json(json_decode($serializer->serialize([$account], 'json'), true));
     }
 }

@@ -13,7 +13,8 @@ class Account
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    // No longer returned by summoner-v4 for new lookups.
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $accountId = null;
 
     #[ORM\Column(length: 255)]
@@ -25,7 +26,8 @@ class Account
     #[ORM\Column]
     private ?int $profileIconId = null;
 
-    #[ORM\Column]
+    // Epoch milliseconds: does not fit in a 32-bit INT.
+    #[ORM\Column(type: 'bigint')]
     private ?int $revisionDate = null;
 
     #[ORM\Column]
@@ -44,7 +46,7 @@ class Account
         return $this->accountId;
     }
 
-    public function setAccountId(string $accountId): self
+    public function setAccountId(?string $accountId): self
     {
         $this->accountId = $accountId;
 

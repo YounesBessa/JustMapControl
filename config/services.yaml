@@ -5,6 +5,9 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     api.key: '%env(API_KEY)%'
+    # Riot API base URL; {host} is replaced by the platform or regional route (euw1, europe...)
+    riot.base_url: '%env(RIOT_API_BASE_URL)%'
+    env(RIOT_API_BASE_URL): 'https://{host}.api.riotgames.com'
 
 services:
     # default configuration for services in *this* file
@@ -23,3 +26,8 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    App\Service\RiotApi:
+        arguments:
+            $apiKey: '%api.key%'
+            $baseUrl: '%riot.base_url%'

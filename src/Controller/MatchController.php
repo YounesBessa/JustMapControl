@@ -6,177 +6,153 @@ use App\Entity\Matchs;
 use App\Entity\MatchTimeline;
 use App\Entity\Account;
 use App\Entity\MatchDetails;
+use App\Service\RiotApi;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Serializer\Serializer;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 
 #[Route('/api', name: 'api')]
 class MatchController extends AbstractController
 {
-    private $Matchs;
-    public function __construct(HttpClientInterface $Matchs)
-    {
-        $this->Matchs = $Matchs;
-    }
+    private const MATCH_COUNT = 20;
+
+    // Full details of one match (Riot match-v5 "info"), cached in the database.
     #[Route('/match/{id}/account/{puuid}', name: 'app_match')]
-    public function index(ManagerRegistry $doctrine, string $id, string $puuid): JsonResponse
+    public function index(ManagerRegistry $doctrine, RiotApi $riot, string $id, string $puuid): JsonResponse
     {
-        $encoders = array(new JsonEncoder());
-        $normalizers = array(new GetSetMethodNormalizer());
-        $serializer = new Serializer($normalizers, $encoders);
         $entityManager = $doctrine->getManager();
-        $Account = $entityManager->getRepository(Account::class)->findBy(array('puuid' => $puuid));
-        $regions = array("euw1" => "europe", "eun1" => "europe", "na1" => "americas", "br1" => "americas", "la1" => "americas", "la2" => "americas", "oc1" => "sea", "ru" => "asia", "tr1" => "europe", "jp1" => "asia", "kr" => "asia");
-        $region = $regions[$Account[0]->getRegion()];
-        $MatchDetails = $entityManager->getRepository(MatchDetails::class)->findBy(array('MatchId' => $id));
-        if (!$MatchDetails) {
-            $response = $this->Matchs->request(
-                'GET',
-                'https://' . $region . '.api.riotgames.com/lol/match/v5/matches/' . $id,
-                [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'X-Riot-Token' => $this->getParameter('api.key')
-                    ]
-                ]
-            );
-            $content = $response->toarray();
-
-
-            $MatchDetails = new MatchDetails();
-            $MatchDetails->setMatchId($id);
-            $MatchDetails->setMatchJson($content["info"]);
-            $entityManager->persist($MatchDetails);
+        $details = $entityManager->getRepository(MatchDetails::class)->findBy(['MatchId' => $id]);
+        if (!$details) {
+            try {
+                $match = $riot->getMatch($id);
+            } catch (HttpException $e) {
+                return $this->json(['error' => 'Riot API error: ' . $e->getMessage()], 502);
+            }
+            $details = [$this->storeDetails($entityManager, $id, $match)];
             $entityManager->flush();
         }
-        $MatchDetails = $serializer->serialize($MatchDetails, 'json');
-        $MatchDetails = json_decode($MatchDetails, true);
-        return $this->json($MatchDetails);
+        return $this->json($this->toArray($details));
     }
 
-    //route 20 dernier matchs par puuid
+    // The player's last 20 matches with their stats in each one.
     #[Route('/matchs/{puuid}', name: 'app_matchs')]
-    public function matchs(ManagerRegistry $doctrine, string $puuid): JsonResponse
+    public function matchs(ManagerRegistry $doctrine, RiotApi $riot, string $puuid): JsonResponse
     {
-        $array=array();
-        $encoders = array(new JsonEncoder());
-        $normalizers = array(new GetSetMethodNormalizer());
-        $serializer = new Serializer($normalizers, $encoders);
         $entityManager = $doctrine->getManager();
-        $Account = $entityManager->getRepository(Account::class)->findBy(array('puuid' => $puuid));
-        $regions = array("euw1" => "europe", "eun1" => "europe", "na1" => "americas", "br1" => "americas", "la1" => "americas", "la2" => "americas", "oc1" => "sea", "ru" => "asia", "tr1" => "europe", "jp1" => "asia", "kr" => "asia");
-        $region = $regions[$Account[0]->getRegion()];
-        $Matchs = $entityManager->getRepository(Matchs::class)->findBy(array('puuid' => $puuid), array('id' => 'ASC'), 20);
-        if (!$Matchs || count($Matchs) != 20) {
-            $response = $this->Matchs->request(
-                'GET',
-                'https://' . $region . '.api.riotgames.com/lol/match/v5/matches/by-puuid/' . $puuid . '/ids',
-                [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'X-Riot-Token' => $this->getParameter('api.key')
-                    ]
-                ]
-            );
-            $content = $response->toarray();
-            foreach ($content as $id) {
-                $response = $this->Matchs->request(
-                    'GET',
-                    'https://' . $region . '.api.riotgames.com/lol/match/v5/matches/' . $id,
-                    [
-                        'headers' => [
-                            'Accept' => 'application/json',
-                            'X-Riot-Token' => $this->getParameter('api.key')
-                        ]
-                    ]
-                );
-                $content = $response->toarray();
-                foreach ($content["info"]["participants"] as $partipant) {
-                    if ($partipant["puuid"] == $puuid) {
-                        $Matchs = new Matchs();
-                        $Matchs->setPuuid($puuid);
-                        $Matchs->setAssists($partipant['assists']);
-                        $Matchs->setChampLevel($partipant['champLevel']);
-                        $Matchs->setChampionId($partipant['championId']);
-                        $Matchs->setChampionName($partipant['championName']);
-                        $Matchs->setDeaths($partipant['deaths']);
-                        $Matchs->setItem0($partipant['item0']);
-                        $Matchs->setItem1($partipant['item1']);
-                        $Matchs->setItem2($partipant['item2']);
-                        $Matchs->setItem3($partipant['item3']);
-                        $Matchs->setItem4($partipant['item4']);
-                        $Matchs->setItem5($partipant['item5']);
-                        $Matchs->setItem6($partipant['item6']);
-                        $Matchs->setKills($partipant['kills']);
-                        $Matchs->setTotalDamageDealt($partipant['totalDamageDealt']);
-                        $Matchs->setProfileIcon($partipant['profileIcon']);
-                        $Matchs->setSummonerId($partipant['summonerId']);
-                        $Matchs->setSummonerLevel($partipant['summonerLevel']);
-                        $Matchs->setSummonerName($partipant['summonerName']);
-                        $Matchs->setTimePlayed($partipant['timePlayed']);
-                        $Matchs->setWin($partipant['win']);
-                        $Matchs->setGoldEarned($partipant['goldEarned']);
-                        $Matchs->setBaronKills($partipant['baronKills']);
-                        $Matchs->setDragonKills($partipant['dragonKills']);
-                        $Matchs->setSummoner1Id($partipant['summoner1Id']);
-                        $Matchs->setSummoner2Id($partipant['summoner2Id']);
-                        $Matchs->setTotalMinionsKilled($partipant['totalMinionsKilled']);
-                        $Matchs->setTurretLost($partipant['turretsLost']);
-                        $Matchs->setVisionWardsBoughtInGame($partipant['visionWardsBoughtInGame']);
-                        $Matchs->setIdMatch($content['metadata']['matchId']);
-                        $Matchs->setGameMode($content['info']['gameMode']);
-                        $entityManager->persist($Matchs);
-                        $entityManager->flush();
-                        $Matchs = $serializer->serialize($Matchs, 'json');
-                        $Matchs = json_decode($Matchs, true);
-                        $array[] = $Matchs;
-                    }
+        $account = $entityManager->getRepository(Account::class)->findOneBy(['puuid' => $puuid]);
+        if (!$account) {
+            return $this->json(['error' => 'Unknown player: look it up with /api/account first'], 404);
+        }
+
+        $repository = $entityManager->getRepository(Matchs::class);
+        try {
+            $ids = $riot->getMatchIds($puuid, $account->getRegion(), self::MATCH_COUNT);
+            foreach ($ids as $matchId) {
+                if ($repository->findOneBy(['puuid' => $puuid, 'idMatch' => $matchId])) {
+                    continue; // already cached
+                }
+                $match = $riot->getMatch($matchId);
+                $this->storeParticipant($entityManager, $puuid, $match);
+                if (!$entityManager->getRepository(MatchDetails::class)->findOneBy(['MatchId' => $matchId])) {
+                    $this->storeDetails($entityManager, $matchId, $match);
                 }
             }
-            return $this->json($Matchs);
+            $entityManager->flush();
+        } catch (HttpException $e) {
+            // Riot unreachable or rate-limited: fall back to what is cached.
         }
-        $Matchs = $serializer->serialize($Matchs, 'json');
-        $Matchs = json_decode($Matchs, true);
-        return $this->json($Matchs);
+
+        // Most recent first (match ids grow over time on a platform).
+        $matches = $repository->findBy(['puuid' => $puuid]);
+        usort($matches, fn (Matchs $a, Matchs $b) =>
+            (int) substr(strrchr($b->getIdMatch(), '_'), 1) <=> (int) substr(strrchr($a->getIdMatch(), '_'), 1));
+        return $this->json($this->toArray(array_slice($matches, 0, self::MATCH_COUNT)));
     }
 
-    //route recuperer un match timeline par matchId
+    // Timeline of a match (Riot match-v5 timeline "info"), cached in the database.
     #[Route('/match/timeline/{matchId}', name: 'app_matchs_timeline')]
-    public function matchTimeline(ManagerRegistry $doctrine, string $matchId): JsonResponse
+    public function matchTimeline(ManagerRegistry $doctrine, RiotApi $riot, string $matchId): JsonResponse
     {
-        $encoders = array(new JsonEncoder());
-        $normalizers = array(new GetSetMethodNormalizer());
-        $serializer = new Serializer($normalizers, $encoders);
         $entityManager = $doctrine->getManager();
-        $region = strtolower(strtok($matchId, "_"));
-        $regions = array("euw1" => "europe", "eun1" => "europe", "na1" => "americas", "br1" => "americas", "la1" => "americas", "la2" => "americas", "oc1" => "sea", "ru" => "asia", "tr1" => "europe", "jp1" => "asia", "kr" => "asia");
-        $region = $regions[$region];
-        $MatchTimeline = $entityManager->getRepository(MatchTimeline::class)->findOneBy(array('idMatch' => $matchId));
-        if (!$MatchTimeline) {
-            $response = $this->Matchs->request(
-                'GET',
-                'https://' . $region . '.api.riotgames.com/lol/match/v5/matches/' . $matchId . '/timeline',
-                [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'X-Riot-Token' => $this->getParameter('api.key')
-                    ]
-                ]
-            );
-            $content = $response->toArray();
-            $MatchTimeline = new MatchTimeline();
-            $MatchTimeline->setIdMatch($matchId);
-            $MatchTimeline->setMatchJson($content["info"]);
-            $entityManager->persist($MatchTimeline);
+        $timeline = $entityManager->getRepository(MatchTimeline::class)->findOneBy(['idMatch' => $matchId]);
+        if (!$timeline) {
+            try {
+                $content = $riot->getMatchTimeline($matchId);
+            } catch (HttpException $e) {
+                return $this->json(['error' => 'Riot API error: ' . $e->getMessage()], 502);
+            }
+            $timeline = new MatchTimeline();
+            $timeline->setIdMatch($matchId);
+            $timeline->setMatchJson($content['info']);
+            $entityManager->persist($timeline);
             $entityManager->flush();
         }
-        $MatchTimeline = $serializer->serialize($MatchTimeline, 'json');
-        $MatchTimeline = json_decode($MatchTimeline, true);
-        return $this->json($MatchTimeline);
+        return $this->json($this->toArray($timeline));
+    }
+
+    private function storeDetails(ObjectManager $entityManager, string $matchId, array $match): MatchDetails
+    {
+        // Riot no longer fills summonerName; give the front end the Riot ID instead.
+        foreach ($match['info']['participants'] as &$participant) {
+            $participant['summonerName'] = RiotApi::participantName($participant);
+        }
+        unset($participant);
+
+        $details = new MatchDetails();
+        $details->setMatchId($matchId);
+        $details->setMatchJson($match['info']);
+        $entityManager->persist($details);
+        return $details;
+    }
+
+    private function storeParticipant(ObjectManager $entityManager, string $puuid, array $match): void
+    {
+        foreach ($match['info']['participants'] as $p) {
+            if ($p['puuid'] !== $puuid) {
+                continue;
+            }
+            $row = new Matchs();
+            $row->setPuuid($puuid);
+            $row->setIdMatch($match['metadata']['matchId']);
+            $row->setGameMode($match['info']['gameMode']);
+            $row->setAssists($p['assists']);
+            $row->setChampLevel($p['champLevel']);
+            $row->setChampionId($p['championId']);
+            $row->setChampionName($p['championName']);
+            $row->setDeaths($p['deaths']);
+            $row->setKills($p['kills']);
+            for ($i = 0; $i <= 6; $i++) {
+                $row->{'setItem' . $i}($p['item' . $i] ?? 0);
+            }
+            $row->setTotalDamageDealt($p['totalDamageDealt'] ?? 0);
+            $row->setProfileIcon($p['profileIcon'] ?? 0);
+            $row->setSummonerId($p['summonerId'] ?? null);
+            $row->setSummonerLevel($p['summonerLevel'] ?? 0);
+            $row->setSummonerName(RiotApi::participantName($p));
+            $row->setTimePlayed($p['timePlayed'] ?? 0);
+            $row->setWin($p['win']);
+            $row->setGoldEarned($p['goldEarned'] ?? 0);
+            $row->setBaronKills($p['baronKills'] ?? 0);
+            $row->setDragonKills($p['dragonKills'] ?? 0);
+            $row->setSummoner1Id($p['summoner1Id'] ?? 0);
+            $row->setSummoner2Id($p['summoner2Id'] ?? 0);
+            $row->setTotalMinionsKilled($p['totalMinionsKilled'] ?? 0);
+            $row->setTurretLost($p['turretsLost'] ?? 0);
+            $row->setVisionWardsBoughtInGame($p['visionWardsBoughtInGame'] ?? 0);
+            $entityManager->persist($row);
+            return;
+        }
+    }
+
+    private function toArray($data): array
+    {
+        $serializer = new Serializer([new GetSetMethodNormalizer()], [new JsonEncoder()]);
+        return json_decode($serializer->serialize($data, 'json'), true);
     }
 }

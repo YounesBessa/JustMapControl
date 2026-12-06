@@ -58,7 +58,8 @@ class Matchs
     #[ORM\Column]
     private ?int $profileIcon = null;
 
-    #[ORM\Column(length: 255)]
+    // Removed from match-v5 participants by Riot.
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $summonerId = null;
 
     #[ORM\Column]
@@ -296,7 +297,7 @@ class Matchs
         return $this->summonerId;
     }
 
-    public function setSummonerId(string $summonerId): self
+    public function setSummonerId(?string $summonerId): self
     {
         $this->summonerId = $summonerId;
 
