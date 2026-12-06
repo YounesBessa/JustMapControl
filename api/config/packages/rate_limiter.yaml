@@ -1,0 +1,8 @@
+framework:
+    rate_limiter:
+        # Requests per client IP on /api (see App\EventSubscriber\ApiRateLimitSubscriber).
+        api:
+            policy: sliding_window
+            limit: '%env(int:API_RATE_LIMIT)%'
+            interval: '1 minute'
+

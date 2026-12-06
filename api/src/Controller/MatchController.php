@@ -17,7 +17,7 @@ use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Normalizer\GetSetMethodNormalizer;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 
-#[Route('/api', name: 'api')]
+#[Route('/api', name: 'api', methods: ['GET'])]
 class MatchController extends AbstractController
 {
     private const MATCH_COUNT = 20;

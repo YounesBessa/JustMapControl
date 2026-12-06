@@ -2,18 +2,18 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # The API is stateless: no session.
+    session: false
 
-    #esi: true
-    #fragments: true
+    # Behind a reverse proxy (the front-end nginx in compose.demo.yaml), trust its
+    # X-Forwarded-For header so the rate limiter sees the real client IP.
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
 
 when@test:
     framework:
         test: true
-        session:
-            storage_factory_id: session.storage.factory.mock_file
 
-        # Riot API calls are answered by tests/RiotApiMock.php in the test environment.
+        # Riot API and Data Dragon calls are answered by tests/RiotApiMock.php in the test environment.
         http_client:
             mock_response_factory: App\Tests\RiotApiMock

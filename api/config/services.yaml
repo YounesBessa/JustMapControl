@@ -4,13 +4,17 @@
 # Files in the packages/ subdirectory configure your dependencies.
 # See also https://symfony.com/doc/current/service_container/import.html
 
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     api.key: '%env(API_KEY)%'
     # Riot API base URL; {host} is replaced by the platform or regional route (euw1, europe...)
     riot.base_url: '%env(RIOT_API_BASE_URL)%'
     env(RIOT_API_BASE_URL): 'https://{host}.api.riotgames.com'
+    # Demo mode: serve the recorded players and matches of App\Demo\DemoRiotData instead of calling Riot.
+    env(RIOT_DEMO): '0'
+    # Language of the Data Dragon static data (champion names, item descriptions...).
+    env(DDRAGON_LOCALE): 'fr_FR'
+    # Requests per minute and per client IP on /api.
+    env(API_RATE_LIMIT): '60'
 
 services:
     # default configuration for services in *this* file
@@ -26,10 +30,20 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    app.riot_http_client:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: ['App\Demo\RiotHttpClientFactory', 'create']
+        arguments: ['@http_client', '%env(bool:RIOT_DEMO)%']
+
     App\Service\RiotApi:
         arguments:
+            $client: '@app.riot_http_client'
             $apiKey: '%api.key%'
             $baseUrl: '%riot.base_url%'
+
+    App\Service\DataDragon:
+        arguments:
+            $locale: '%env(DDRAGON_LOCALE)%'
 
 when@test:
     services:
