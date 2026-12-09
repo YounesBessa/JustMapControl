@@ -2,7 +2,7 @@
 
 A League of Legends match viewer: search a player by Riot ID, pick one of their recent games and replay it minute by minute on the map, with the kill feed and the full scoreboard.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://justmapcontrol.demo.younesbessa.com (demo mode with recorded games: search `MapControl#DEMO`, region EUW; no account needed, cache resets nightly)
 
 ![Match replay on the map](docs/screenshots/match.webp)
 
