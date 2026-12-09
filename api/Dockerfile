@@ -7,7 +7,9 @@ COPY . .
 RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction
 
 FROM php:8.4-apache
-RUN docker-php-ext-install pdo_mysql opcache \
+# OPcache is built into PHP 8.5+ (installing it there fails), so only install it on older versions.
+RUN docker-php-ext-install pdo_mysql \
+    && if php -r 'exit(PHP_VERSION_ID < 80500 ? 0 : 1);'; then docker-php-ext-install opcache; fi \
     && a2enmod rewrite headers \
     && sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
     && printf '<Directory /var/www/html/public>\n    AllowOverride None\n    FallbackResource /index.php\n</Directory>\nServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-enabled/symfony.conf
