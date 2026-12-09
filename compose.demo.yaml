@@ -8,6 +8,8 @@ services:
   database:
     image: mariadb:12.3
     environment:
+      # Upgrades the system tables when an existing volume comes from an older MariaDB
+      MARIADB_AUTO_UPGRADE: "1"
       MARIADB_DATABASE: api_lol
       MARIADB_USER: ${DB_USER:-jmc}
       MARIADB_PASSWORD: ${DB_PASSWORD:-jmc-demo-password}
