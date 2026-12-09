@@ -1,7 +1,7 @@
 services:
 ###> doctrine/doctrine-bundle ###
   database:
-    image: mariadb:${MARIADB_VERSION:-11.8}
+    image: mariadb:${MARIADB_VERSION:-12.3}
     environment:
       MARIADB_DATABASE: ${MARIADB_DATABASE:-api_lol}
       # You should definitely change the passwords in production

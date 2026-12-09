@@ -6,7 +6,7 @@ name: jmc-demo
 
 services:
   database:
-    image: mariadb:11.8
+    image: mariadb:12.3
     environment:
       MARIADB_DATABASE: api_lol
       MARIADB_USER: ${DB_USER:-jmc}
@@ -28,7 +28,7 @@ services:
         condition: service_healthy
     environment:
       APP_SECRET: ${APP_SECRET:-demo-secret-change-me}
-      DATABASE_URL: mysql://${DB_USER:-jmc}:${DB_PASSWORD:-jmc-demo-password}@database:3306/api_lol?serverVersion=11.8.5-MariaDB&charset=utf8mb4
+      DATABASE_URL: mysql://${DB_USER:-jmc}:${DB_PASSWORD:-jmc-demo-password}@database:3306/api_lol?serverVersion=12.3.4-MariaDB&charset=utf8mb4
       RIOT_DEMO: ${RIOT_DEMO:-1}
       API_KEY: ${API_KEY:-}
       DDRAGON_LOCALE: ${DDRAGON_LOCALE:-fr_FR}
