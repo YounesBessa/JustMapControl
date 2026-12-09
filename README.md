@@ -45,7 +45,7 @@ php bin/console doctrine:migrations:migrate
 php -S 127.0.0.1:8000 -t public
 php bin/phpunit                             # tests (SQLite, Riot API mocked)
 
-# Front end: Node 22.22+
+# Front end: Node 26+
 cd frontend
 npm ci
 VITE_API_URL=http://127.0.0.1:8000/api/ npm run dev    # http://localhost:3000
